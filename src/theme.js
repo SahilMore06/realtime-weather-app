@@ -1,18 +1,17 @@
 import { createTheme } from "@mui/material/styles";
 
 const ink = "#18181B";
-const muted = "#52525B";
 const paper = "#FCFBF8";
 const rule = "#D8D3C8";
 const focus = "#1E375C";
-const reducedMotion = "@media (prefers-reduced-motion: reduce)";
+const noMotion = "@media (prefers-reduced-motion: reduce)";
 
 const theme = createTheme({
   palette: {
     primary: { main: "#2B4C7E", dark: focus },
     secondary: { main: "#0E6BA8" },
     background: { default: "#F6F3EE", paper },
-    text: { primary: ink, secondary: muted },
+    text: { primary: ink, secondary: "#52525B" },
     divider: rule,
     success: { main: "#166534" },
     warning: { main: "#9A5804" },
@@ -56,16 +55,9 @@ const theme = createTheme({
           minHeight: 44,
           textTransform: "none",
           fontWeight: 500,
-          transition: "background-color 180ms ease",
-          "&:focus-visible": {
-            outline: `3px solid ${focus}`,
-            outlineOffset: "2px",
-          },
-          "&.Mui-disabled": {
-            pointerEvents: "auto",
-            cursor: "not-allowed",
-          },
-          [reducedMotion]: { transition: "none" },
+          "&:focus-visible": { outline: `3px solid ${focus}`, outlineOffset: "2px" },
+          "&.Mui-disabled": { pointerEvents: "auto", cursor: "not-allowed" },
+          [noMotion]: { transition: "none" },
         },
       },
     },
@@ -74,37 +66,24 @@ const theme = createTheme({
         root: {
           minHeight: 44,
           backgroundColor: paper,
-          transition: "box-shadow 180ms ease, border-color 180ms ease",
           "& .MuiOutlinedInput-notchedOutline": { borderColor: rule },
-          "&:hover:not(.Mui-error):not(.Mui-focused) .MuiOutlinedInput-notchedOutline": {
-            borderColor: ink,
-          },
+          "&:hover:not(.Mui-error):not(.Mui-focused) .MuiOutlinedInput-notchedOutline": { borderColor: ink },
           "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderWidth: "2px" },
-          "&.Mui-focused:not(.Mui-error)": {
-            boxShadow: "0 0 0 3px rgba(30, 55, 92, 0.18)",
-          },
-          [reducedMotion]: { transition: "none" },
+          "&.Mui-focused:not(.Mui-error)": { boxShadow: "0 0 0 3px rgba(30, 55, 92, 0.18)" },
+          [noMotion]: { transition: "none" },
         },
       },
     },
     MuiSwitch: {
       styleOverrides: {
         switchBase: {
-          "&.Mui-focusVisible": {
-            outline: `3px solid ${focus}`,
-            outlineOffset: "2px",
-          },
-          [reducedMotion]: { transition: "none" },
+          "&.Mui-focusVisible": { outline: `3px solid ${focus}`, outlineOffset: "2px" },
+          [noMotion]: { transition: "none" },
         },
       },
     },
     MuiAlert: {
-      styleOverrides: {
-        root: {
-          backgroundColor: paper,
-          borderRadius: 4,
-        },
-      },
+      styleOverrides: { root: { backgroundColor: paper, borderRadius: 4 } },
     },
   },
 });

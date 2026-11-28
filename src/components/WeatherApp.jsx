@@ -18,7 +18,6 @@ import {
   getConditionTheme,
   getErrorAlert,
   getTempTier,
-  UI_TEXT,
 } from "../weather";
 import InfoBox from "./InfoBox";
 import SearchBox from "./SearchBox";
@@ -80,7 +79,7 @@ export default function WeatherApp() {
       }}
     >
       <Container maxWidth="md" component="main" sx={{ px: { xs: 2, sm: 3 } }}>
-        <Stack spacing={3}>
+        <Stack spacing={2.5}>
           <Stack
             component="header"
             direction={{ xs: "column", sm: "row" }}
@@ -95,10 +94,10 @@ export default function WeatherApp() {
           >
             <Box>
               <Typography variant="h1" component="h1">
-                {UI_TEXT.appTitle}
+                Realtime Weather
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
-                {UI_TEXT.appSubtitle}
+                Current local conditions
               </Typography>
             </Box>
 
@@ -106,7 +105,7 @@ export default function WeatherApp() {
               <Stack direction="row" spacing={0.75} sx={{ alignItems: "center", color: "text.secondary" }}>
                 <AccessTimeIcon sx={{ fontSize: 15 }} aria-hidden="true" />
                 <Typography variant="body2" sx={{ fontVariantNumeric: "tabular-nums" }}>
-                  {UI_TEXT.lastUpdatedLabel} {formatLastUpdated(lastUpdated)}
+                  Last updated: {formatLastUpdated(lastUpdated)}
                 </Typography>
               </Stack>
             )}
@@ -116,6 +115,7 @@ export default function WeatherApp() {
             updateInfo={updateInfo}
             onError={setError}
             onLoadingChange={setLoading}
+            activeCity={weatherInfo?.city || ""}
             disabled={loading}
           />
 
@@ -127,7 +127,7 @@ export default function WeatherApp() {
 
           <Box aria-live="polite" aria-busy={loading}>
             {loading && (
-              <Card role="status" aria-label={UI_TEXT.loadingMessage} sx={{ borderColor: style.border }}>
+              <Card role="status" aria-label="Loading weather…" sx={{ borderColor: style.border }}>
                 <Skeleton variant="rectangular" height={12} />
                 <CardContent sx={{ p: { xs: 3, sm: 4 }, "&:last-child": { pb: { xs: 3, sm: 4 } } }}>
                   <Box
@@ -144,7 +144,7 @@ export default function WeatherApp() {
                       </Stack>
                       <Skeleton width="46%" height={84} sx={{ my: 2 }} />
                       <Typography variant="body2" color="text.secondary">
-                        {UI_TEXT.loadingMessage}
+                        Loading weather…
                       </Typography>
                     </Stack>
 
@@ -180,10 +180,10 @@ export default function WeatherApp() {
                 <CardContent sx={{ p: { xs: 3, sm: 5 }, textAlign: "center" }}>
                   <CloudQueueIcon aria-hidden="true" sx={{ fontSize: 40, color: "text.secondary", mb: 1 }} />
                   <Typography variant="h2" component="h2" sx={{ mb: 0.75 }}>
-                    {UI_TEXT.emptyTitle}
+                    No weather loaded yet
                   </Typography>
                   <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 420, mx: "auto" }}>
-                    {UI_TEXT.emptyState}
+                    Enter a city name above to see current temperature, sky conditions, humidity, and wind.
                   </Typography>
                 </CardContent>
               </Card>

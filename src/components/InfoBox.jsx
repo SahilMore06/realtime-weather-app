@@ -19,35 +19,30 @@ import {
   formatWind,
   getConditionStyle,
   getConditionTheme,
-  getTempColorToken,
+  getTempColor,
   getTempTier,
-  MOTIF_SHAPES,
-  UI_TEXT,
 } from "../weather";
 
-function renderConditionIcon(conditionTheme, color) {
-  const iconSx = { fontSize: 28, color, flexShrink: 0 };
-
-  if (conditionTheme === "sunny") return <WbSunnyIcon aria-hidden="true" sx={iconSx} />;
-  if (conditionTheme === "rain") return <WaterDropIcon aria-hidden="true" sx={iconSx} />;
-  if (conditionTheme === "thunderstorm") return <ThunderstormIcon aria-hidden="true" sx={iconSx} />;
-  if (conditionTheme === "fog") return <BlurOnIcon aria-hidden="true" sx={iconSx} />;
-  if (conditionTheme === "winter") return <AcUnitIcon aria-hidden="true" sx={iconSx} />;
-  return <CloudIcon aria-hidden="true" sx={iconSx} />;
+function renderWeatherIcon(conditionTheme, sx) {
+  if (conditionTheme === "sunny") return <WbSunnyIcon aria-hidden="true" sx={sx} />;
+  if (conditionTheme === "rain") return <WaterDropIcon aria-hidden="true" sx={sx} />;
+  if (conditionTheme === "thunderstorm") return <ThunderstormIcon aria-hidden="true" sx={sx} />;
+  if (conditionTheme === "fog") return <BlurOnIcon aria-hidden="true" sx={sx} />;
+  if (conditionTheme === "winter") return <AcUnitIcon aria-hidden="true" sx={sx} />;
+  return <CloudIcon aria-hidden="true" sx={sx} />;
 }
 
 export default function InfoBox({ info, unit, onUnitToggle, unitDisabled = false }) {
   const tier = getTempTier(info.temp);
   const conditionTheme = getConditionTheme(info.condition, tier);
   const style = getConditionStyle(conditionTheme);
-  const motif = MOTIF_SHAPES[conditionTheme] || MOTIF_SHAPES.default;
   const location = info.country ? `${info.city}, ${info.country}` : info.city;
 
   const details = [
-    { label: UI_TEXT.labelMin, value: formatTemp(info.tempMin, unit) },
-    { label: UI_TEXT.labelMax, value: formatTemp(info.tempMax, unit) },
-    { label: UI_TEXT.labelHumidity, value: formatHumidity(info.humidity) },
-    { label: UI_TEXT.labelWind, value: formatWind(info.windSpeed) },
+    { label: "Min", value: formatTemp(info.tempMin, unit) },
+    { label: "Max", value: formatTemp(info.tempMax, unit) },
+    { label: "Humidity", value: formatHumidity(info.humidity) },
+    { label: "Wind", value: formatWind(info.windSpeed) },
   ];
 
   return (
@@ -89,33 +84,16 @@ export default function InfoBox({ info, unit, onUnitToggle, unitDisabled = false
               minHeight: { sm: 212 },
             }}
           >
-            <Box
-              component="svg"
-              viewBox="0 0 120 120"
-              aria-hidden="true"
-              sx={{
-                position: "absolute",
-                right: { xs: -12, sm: -8 },
-                bottom: { xs: -14, sm: -12 },
-                width: { xs: 104, sm: 148 },
-                height: { xs: 104, sm: 148 },
-                color: style.iconColor,
-                opacity: { xs: 0.08, sm: 0.11 },
-                pointerEvents: "none",
-              }}
-            >
-              <g
-                stroke="currentColor"
-                strokeWidth="4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                fill="none"
-              >
-                {motif.circle && <circle {...motif.circle} fill="currentColor" fillOpacity="0.35" />}
-                {motif.fillPath && <path d={motif.fillPath} fill="currentColor" fillOpacity="0.24" />}
-                {motif.d && <path d={motif.d} />}
-              </g>
-            </Box>
+            {renderWeatherIcon(conditionTheme, {
+              position: "absolute",
+              right: { xs: -8, sm: -4 },
+              top: { xs: 44, sm: "auto" },
+              bottom: { xs: "auto", sm: -12 },
+              fontSize: { xs: 96, sm: 140 },
+              color: style.iconColor,
+              opacity: { xs: 0.08, sm: 0.1 },
+              pointerEvents: "none",
+            })}
 
             <Stack
               direction="row"
@@ -129,7 +107,7 @@ export default function InfoBox({ info, unit, onUnitToggle, unitDisabled = false
                 {tier === "winter" && (
                   <Stack direction="row" spacing={0.5} sx={{ alignItems: "center", mt: 0.5, color: style.iconColor }}>
                     <AcUnitIcon sx={{ fontSize: 14 }} aria-hidden="true" />
-                    <Typography variant="overline">{UI_TEXT.winterBadge}</Typography>
+                    <Typography variant="overline">Winter conditions</Typography>
                   </Stack>
                 )}
               </Box>
@@ -137,10 +115,7 @@ export default function InfoBox({ info, unit, onUnitToggle, unitDisabled = false
               <Stack direction="row" sx={{ alignItems: "center", minHeight: 44, mt: -1, flexShrink: 0 }}>
                 <Typography
                   variant="body2"
-                  sx={{
-                    fontWeight: unit === "C" ? 700 : 400,
-                    color: unit === "C" ? "text.primary" : "text.secondary",
-                  }}
+                  sx={{ fontWeight: unit === "C" ? 700 : 400, color: unit === "C" ? "text.primary" : "text.secondary" }}
                 >
                   °C
                 </Typography>
@@ -149,14 +124,11 @@ export default function InfoBox({ info, unit, onUnitToggle, unitDisabled = false
                   checked={unit === "F"}
                   onChange={onUnitToggle}
                   disabled={unitDisabled}
-                  slotProps={{ input: { "aria-label": UI_TEXT.unitSwitchAria } }}
+                  slotProps={{ input: { "aria-label": "Show temperatures in Fahrenheit" } }}
                 />
                 <Typography
                   variant="body2"
-                  sx={{
-                    fontWeight: unit === "F" ? 700 : 400,
-                    color: unit === "F" ? "text.primary" : "text.secondary",
-                  }}
+                  sx={{ fontWeight: unit === "F" ? 700 : 400, color: unit === "F" ? "text.primary" : "text.secondary" }}
                 >
                   °F
                 </Typography>
@@ -173,17 +145,30 @@ export default function InfoBox({ info, unit, onUnitToggle, unitDisabled = false
                 lineHeight: 0.95,
                 letterSpacing: "-0.03em",
                 fontVariantNumeric: "tabular-nums",
-                color: getTempColorToken(tier),
+                color: getTempColor(tier),
                 my: 2.5,
               }}
             >
               {formatTemp(info.temp, unit)}
             </Typography>
 
-            <Stack direction="row" spacing={1.25} sx={{ position: "relative", zIndex: 1, alignItems: "center" }}>
-              {renderConditionIcon(conditionTheme, style.iconColor)}
+            <Stack
+              direction="row"
+              spacing={1.25}
+              useFlexGap
+              sx={{ position: "relative", zIndex: 1, alignItems: "center", flexWrap: "wrap" }}
+            >
+              {renderWeatherIcon(conditionTheme, { fontSize: 28, color: style.iconColor, flexShrink: 0 })}
               <Typography variant="body1" sx={{ fontWeight: 500 }}>
                 {formatDescription(info.description)}
+                {info.feelsLike != null && (
+                  <Box
+                    component="span"
+                    sx={{ color: "text.secondary", fontWeight: 400, fontVariantNumeric: "tabular-nums" }}
+                  >
+                    {` · Feels like ${formatTemp(info.feelsLike, unit)}`}
+                  </Box>
+                )}
               </Typography>
             </Stack>
           </Box>

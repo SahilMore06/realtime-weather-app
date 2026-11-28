@@ -1,68 +1,24 @@
 export const DEFAULT_CITY = "London";
+export const QUICK_CITIES = ["London", "Dubai", "Seattle", "Reykjavik"];
 export const HOT_ABOVE = 30;
 export const COLD_BELOW = 10;
 export const FREEZING_AT_OR_BELOW = 0;
 export const MIN_CITY_LENGTH = 2;
 
-export const UI_TEXT = {
-  appTitle: "Realtime Weather",
-  appSubtitle: "Current local conditions",
-  searchLabel: "City",
-  searchPlaceholder: "Search city, e.g. London",
-  searchButton: "Search",
-  searchButtonLoading: "Searching…",
-  searchAriaLabel: "Search weather for this city",
-  clearAriaLabel: "Clear city input",
-  helperTooShort: "Enter at least 2 characters.",
-  validationEmpty: "Please enter a city name.",
-  loadingMessage: "Loading weather…",
-  emptyTitle: "No weather loaded yet",
-  emptyState: "Enter a city name above to see current temperature, sky conditions, humidity, and wind.",
-  lastUpdatedLabel: "Last updated:",
-  labelMin: "Min",
-  labelMax: "Max",
-  labelHumidity: "Humidity",
-  labelWind: "Wind",
-  unitSwitchAria: "Show temperatures in Fahrenheit",
-  winterBadge: "Winter conditions",
-  buttonTestTitle: "Module 1 — MUI Button Practice",
-  buttonDelete: "Delete",
-  buttonSubmit: "Submit",
-  buttonDisabled: "Disabled",
-};
-
 const ERROR_ALERTS = {
-  "not-found": {
-    message: "City not found. Check the spelling and try again.",
-    severity: "error",
-  },
-  "invalid-key": {
-    message: "The weather service could not verify this app. Please try again later.",
-    severity: "error",
-  },
-  "rate-limit": {
-    message: "Too many requests right now. Please wait a minute and try again.",
-    severity: "warning",
-  },
-  server: {
-    message: "The weather service is having trouble. Please try again shortly.",
-    severity: "error",
-  },
-  network: {
-    message: "Couldn't reach the weather service. Check your internet connection and try again.",
-    severity: "error",
-  },
-  unknown: {
-    message: "Something went wrong. Please try again.",
-    severity: "error",
-  },
+  "not-found": { message: "City not found. Check the spelling and try again.", severity: "error" },
+  "invalid-key": { message: "The weather service could not verify this app. Please try again later.", severity: "error" },
+  "rate-limit": { message: "Too many requests right now. Please wait a minute and try again.", severity: "warning" },
+  server: { message: "The weather service is having trouble. Please try again shortly.", severity: "error" },
+  network: { message: "Couldn't reach the weather service. Check your internet connection and try again.", severity: "error" },
+  unknown: { message: "Something went wrong. Please try again.", severity: "error" },
 };
 
-const FROST_TEXTURE =
+const FROST_BG =
   "repeating-linear-gradient(135deg, rgba(14,107,168,0.055) 0 1px, transparent 1px 12px), " +
   "linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(184,212,232,0.42) 100%)";
 
-export const CONDITION_THEMES = {
+const CONDITION_THEMES = {
   sunny: {
     bgBase: "#F8EED8",
     bgWash: "linear-gradient(180deg, rgba(255,250,235,0.6) 0%, rgba(235,213,164,0.45) 100%)",
@@ -100,9 +56,9 @@ export const CONDITION_THEMES = {
   },
   winter: {
     bgBase: "#E4F0F8",
-    bgWash: FROST_TEXTURE,
+    bgWash: FROST_BG,
     band: "#CFE4F3",
-    bandTexture: FROST_TEXTURE,
+    bandTexture: FROST_BG,
     border: "#B2CDE0",
     iconColor: "#0E6BA8",
   },
@@ -133,33 +89,6 @@ const CONDITION_MAP = {
   tornado: "fog",
 };
 
-export const MOTIF_SHAPES = {
-  sunny: {
-    circle: { cx: 60, cy: 60, r: 24 },
-    d: "M60 14v12M60 94v12M14 60h12M94 60h12M27 27l9 9M84 84l9 9M93 27l-9 9M36 84l-9 9",
-  },
-  clouds: {
-    fillPath: "M28 84h60a18 18 0 0 0 2-35.8A24 24 0 0 0 43 40a20 20 0 0 0-15 44Z",
-  },
-  rain: {
-    fillPath: "M34 62h50a14 14 0 0 0 2-27.8A20 20 0 0 0 47 28a16 16 0 0 0-13 34Z",
-    d: "M40 76l-8 22M60 76l-8 22M80 76l-8 22",
-  },
-  thunderstorm: {
-    fillPath: "M32 60h54a14 14 0 0 0 2-27.8A20 20 0 0 0 48 26a16 16 0 0 0-16 34Z",
-    d: "M62 66l-10 18h12l-8 20",
-  },
-  winter: {
-    d: "M60 16v88M22 38l76 44M98 38L22 82M51 24l9 9 9-9M51 96l9-9 9 9M25 49l11-3-3-11M95 71l-11 3 3 11M95 49l-11-3 3-11M25 71l11 3-3 11",
-  },
-  fog: {
-    d: "M22 40h66M32 58h68M18 76h64M34 94h54",
-  },
-  default: {
-    fillPath: "M28 84h60a18 18 0 0 0 2-35.8A24 24 0 0 0 43 40a20 20 0 0 0-15 44Z",
-  },
-};
-
 export function getErrorAlert(kind) {
   return ERROR_ALERTS[kind] || ERROR_ALERTS.unknown;
 }
@@ -176,10 +105,9 @@ export function toFahrenheit(celsius) {
 
 export function formatTemp(celsius, unit = "C") {
   if (celsius == null) return "—";
-  if (unit === "F") {
-    return `${roundTemp(toFahrenheit(celsius))}°F`;
-  }
-  return `${roundTemp(celsius)}°C`;
+  return unit === "F"
+    ? `${roundTemp(toFahrenheit(celsius))}°F`
+    : `${roundTemp(celsius)}°C`;
 }
 
 // Round first so the colour tier matches the displayed number.
@@ -192,7 +120,7 @@ export function getTempTier(celsius) {
   return "mild";
 }
 
-export function getTempColorToken(tier) {
+export function getTempColor(tier) {
   if (tier === "hot") return "temp.hot";
   if (tier === "cold" || tier === "winter") return "temp.cold";
   return "text.primary";
@@ -216,19 +144,14 @@ export function formatDescription(text) {
 }
 
 export function formatWind(speed) {
-  if (speed == null) return "—";
-  return `${speed.toFixed(1)} m/s`;
+  return speed == null ? "—" : `${speed.toFixed(1)} m/s`;
 }
 
 export function formatHumidity(humidity) {
-  if (humidity == null) return "—";
-  return `${Math.round(humidity)}%`;
+  return humidity == null ? "—" : `${Math.round(humidity)}%`;
 }
 
 export function formatLastUpdated(date) {
   if (!date) return "—";
-  return date.toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  return date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }

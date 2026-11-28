@@ -22,6 +22,7 @@ export function sanitizeWeatherData(json) {
     city: json?.name ?? "",
     country: json?.sys?.country ?? "",
     temp: json?.main?.temp ?? null,
+    feelsLike: json?.main?.feels_like ?? null,
     tempMin: json?.main?.temp_min ?? null,
     tempMax: json?.main?.temp_max ?? null,
     humidity: json?.main?.humidity ?? null,
