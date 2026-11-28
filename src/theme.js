@@ -1,0 +1,71 @@
+import { createTheme } from "@mui/material/styles";
+
+const INK = "#18181B";
+const PAPER = "#FCFBF8";
+const RULE = "#D8D3C8";
+const FOCUS = "#1E375C";
+const REDUCED = "@media (prefers-reduced-motion: reduce)";
+
+const theme = createTheme({
+  palette: {
+    primary: { main: "#2B4C7E", dark: FOCUS },
+    secondary: { main: "#0E6BA8" },
+    background: { default: "#F6F3EE", paper: PAPER },
+    text: { primary: INK, secondary: "#52525B" },
+    divider: RULE,
+    success: { main: "#166534" },
+    warning: { main: "#9A5804" },
+    error: { main: "#B91C1C" },
+    temp: { hot: "#B91C1C", cold: "#1D4ED8" },
+  },
+  shape: { borderRadius: 4 },
+  typography: {
+    fontFamily: '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif',
+    h1: { fontSize: "1.5rem", fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.02em" },
+    h2: { fontSize: "1.375rem", fontWeight: 600, lineHeight: 1.25, letterSpacing: "-0.01em" },
+    body1: { fontSize: "1rem", lineHeight: 1.5 },
+    body2: { fontSize: "0.875rem", lineHeight: 1.45 },
+    overline: { fontSize: "0.72rem", fontWeight: 600, letterSpacing: "0.09em", lineHeight: 1.4 },
+  },
+  components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        body: { color: INK, backgroundColor: "#F6F3EE" },
+        "@keyframes cardEnter": { from: { opacity: 0, transform: "translateY(8px)" }, to: { opacity: 1, transform: "translateY(0)" } },
+      },
+    },
+    MuiCard: {
+      defaultProps: { elevation: 0 },
+      styleOverrides: { root: { borderRadius: 8, border: `1px solid ${RULE}`, backgroundColor: PAPER, boxShadow: "0 1px 2px rgba(24, 24, 27, 0.04)" } },
+    },
+    MuiButton: {
+      defaultProps: { disableElevation: true },
+      styleOverrides: {
+        root: {
+          minHeight: 44, textTransform: "none", fontWeight: 500, transition: "background-color 180ms ease",
+          "&:focus-visible": { outline: `3px solid ${FOCUS}`, outlineOffset: "2px" },
+          "&.Mui-disabled": { pointerEvents: "auto", cursor: "not-allowed" },
+          [REDUCED]: { transition: "none" },
+        },
+      },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          minHeight: 44, backgroundColor: PAPER, transition: "box-shadow 180ms ease, border-color 180ms ease",
+          "& .MuiOutlinedInput-notchedOutline": { borderColor: RULE },
+          "&:hover:not(.Mui-error):not(.Mui-focused) .MuiOutlinedInput-notchedOutline": { borderColor: INK },
+          "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderWidth: "2px" },
+          "&.Mui-focused:not(.Mui-error)": { boxShadow: "0 0 0 3px rgba(30, 55, 92, 0.18)" },
+          [REDUCED]: { transition: "none" },
+        },
+      },
+    },
+    MuiSwitch: {
+      styleOverrides: { switchBase: { "&.Mui-focusVisible": { outline: `3px solid ${FOCUS}`, outlineOffset: "2px" }, [REDUCED]: { transition: "none" } } },
+    },
+    MuiAlert: { styleOverrides: { root: { backgroundColor: PAPER, borderRadius: 4 } } },
+  },
+});
+
+export default theme;

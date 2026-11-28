@@ -1,0 +1,10 @@
+/* Minimal global reset only. Component styling lives in MUI theme and sx props. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
