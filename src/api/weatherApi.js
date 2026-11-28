@@ -34,6 +34,11 @@ export function sanitizeWeatherData(json) {
 
 export async function getWeatherInfo(city) {
   const key = (import.meta.env.VITE_OPENWEATHER_API_KEY || "").trim();
+  if (!key) {
+    console.warn("Missing VITE_OPENWEATHER_API_KEY in .env.local.");
+    throw weatherError("invalid-key");
+  }
+
   const url = `${API_URL}?q=${encodeURIComponent(city.trim())}&units=metric&appid=${encodeURIComponent(key)}`;
 
   let response;
@@ -51,7 +56,13 @@ export async function getWeatherInfo(city) {
     throw weatherError(kind, response.status);
   }
 
-  const data = await response.json();
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw weatherError("unknown", response.status);
+  }
+
   const weather = sanitizeWeatherData(data);
   if (weather.temp == null) throw weatherError("unknown", response.status);
   return weather;

@@ -14,7 +14,7 @@ export function getRegionCities() {
   if (tz.startsWith("Asia/")) return ["Tokyo", "Singapore", "Seoul", "Bangkok"];
   if (tz.startsWith("Europe/")) return ["London", "Paris", "Berlin", "Oslo"];
   if (tz.startsWith("America/")) return ["New York", "Chicago", "Seattle", "Toronto"];
-  if (tz.startsWith("Australia/") || tz.startsWith("Pacific/")) return ["Sydney", "Melbourne", "Auckland", "Brisbane"];
+  if (tz.startsWith("Australia/") || tz.startsWith("Pacific/")) return ["Sydney", "Perth", "Auckland", "Brisbane"];
   return ["London", "Mumbai", "New York", "Tokyo"];
 }
 

@@ -21,7 +21,7 @@ export default function SearchBox({ updateInfo, onError, onLoadingChange, active
   let helperText = "";
   if (trimmed.length > 0 && trimmed.length < MIN_CITY_LENGTH) {
     helperText = "Enter at least 2 characters.";
-  } else if (triedEmpty && trimmed.length === 0) {
+  } else if ((triedEmpty || city.length > 0) && trimmed.length === 0) {
     helperText = "Please enter a city name.";
   }
 
@@ -123,6 +123,7 @@ export default function SearchBox({ updateInfo, onError, onLoadingChange, active
               type="button"
               size="small"
               disabled={disabled}
+              aria-pressed={active}
               onClick={() => pickCity(name)}
               sx={{
                 minWidth: 0,

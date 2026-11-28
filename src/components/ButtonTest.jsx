@@ -9,7 +9,7 @@ export default function ButtonTest() {
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
       <Typography variant="h2" component="h1" gutterBottom>
-        Module 1 — MUI Button Practice
+        Module 1: MUI Button Practice
       </Typography>
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
         <Button variant="contained" color="error" startIcon={<DeleteIcon />}>
