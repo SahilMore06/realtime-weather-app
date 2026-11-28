@@ -1,5 +1,7 @@
 # Realtime Weather Application
 
+Live demo: https://sahilmore06.github.io/realtime-weather-app/
+
 A React and Material UI weather app built for the SapphireIQ Frontend Development Internship (Modules 1 to 6). Type any city name or pick a regional city to view live temperature, feels-like reading, sky condition, min/max temperatures, humidity, and wind speed from the OpenWeatherMap REST API.
 
 ## Project structure
@@ -51,6 +53,10 @@ src/
 - `npm run build`: build the production bundle into `dist/`
 - `npm run preview`: preview the production build locally
 - `npm run lint`: run `oxlint`
+
+## Deployment
+
+Pushes to `main` automatically lint, build, and deploy to GitHub Pages via `.github/workflows/deploy.yml` using the `VITE_OPENWEATHER_API_KEY` repository secret.
 
 ## API key note
 
