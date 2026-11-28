@@ -10,7 +10,7 @@ import Typography from "@mui/material/Typography";
 import CloseIcon from "@mui/icons-material/Close";
 import SearchIcon from "@mui/icons-material/Search";
 import { getWeatherInfo } from "../api/weatherApi";
-import { getErrorAlert, MIN_CITY_LENGTH, QUICK_CITIES } from "../weather";
+import { DEFAULT_CITY, getErrorAlert, MIN_CITY_LENGTH, REGIONAL_CITIES } from "../weather";
 
 export default function SearchBox({
   updateInfo,
@@ -96,7 +96,7 @@ export default function SearchBox({
           id="city-search-input"
           inputRef={inputRef}
           label="City"
-          placeholder="Search city, e.g. London"
+          placeholder={`Search city, e.g. ${DEFAULT_CITY}`}
           variant="outlined"
           fullWidth
           autoComplete="off"
@@ -140,9 +140,9 @@ export default function SearchBox({
           color="text.secondary"
           sx={{ mr: 0.75, display: { xs: "none", sm: "inline" } }}
         >
-          Quick cities
+          Popular
         </Typography>
-        {QUICK_CITIES.map((name) => {
+        {REGIONAL_CITIES.map((name) => {
           const isCurrent = activeCity.toLowerCase() === name.toLowerCase();
           return (
             <Button

@@ -7,7 +7,7 @@ A frontend-only React and Material UI weather application built for the **Sapphi
 2. **Search Box (`src/components/SearchBox.jsx`):** Controlled MUI `TextField` with leading search icon, clear button, `onSubmit` with `event.preventDefault()`, whitespace blocking, and live helper text when fewer than 2 characters are entered.
 3. **Weather API Integration (`src/api/weatherApi.js`):** `getWeatherInfo` fetches current weather with `fetch()` and `async/await`, sanitizes raw JSON into a clean object (including `windSpeed` and `country`), categorizes HTTP errors, and logs a console fallback on network failure without exposing the request URL or key.
 4. **Weather Info Card (`src/components/InfoBox.jsx`):** Presentational MUI `Card`, `CardMedia`, `CardContent`, and `Typography` layout highlighting temperatures `> 30°C` in red and `< 10°C` in blue.
-5. **State Lifting (`src/components/WeatherApp.jsx`):** Centralizes state in `WeatherApp`, passes `updateInfo` to `SearchBox` and props to `InfoBox`, loads a default city (`London`) on mount, and updates the `Last updated` timestamp on every successful fetch.
+5. **State Lifting (`src/components/WeatherApp.jsx`):** Centralizes state in `WeatherApp`, passes `updateInfo` to `SearchBox` and props to `InfoBox`, loads a regional default city on mount (via browser timezone), and updates the `Last updated` timestamp on every successful fetch.
 6. **Dynamic UI & Error Handling:** Condition-driven backgrounds, icons (`WbSunny`, `AcUnit`, `Thunderstorm`, `Cloud`, `WaterDrop`, `BlurOn`), winter frost theme when `<= 0°C`, `°C / °F` switch, matching-height `Skeleton` loading card, and MUI `Alert` for API errors such as 404 City Not Found.
 
 ## Setup

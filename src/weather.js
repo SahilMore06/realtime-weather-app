@@ -1,5 +1,31 @@
-export const DEFAULT_CITY = "London";
-export const QUICK_CITIES = ["London", "Dubai", "Seattle", "Reykjavik"];
+// Pick regional starter cities from the browser timezone without requesting GPS access.
+export function getRegionCities() {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+
+  if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta") {
+    return ["Mumbai", "Delhi", "Bengaluru", "Shimla"];
+  }
+  if (/^Asia\/(Dubai|Riyadh|Qatar|Kuwait|Muscat|Bahrain)/.test(tz)) {
+    return ["Dubai", "Abu Dhabi", "Riyadh", "Doha"];
+  }
+  if (tz.startsWith("Asia/")) {
+    return ["Tokyo", "Singapore", "Seoul", "Bangkok"];
+  }
+  if (tz.startsWith("Europe/")) {
+    return ["London", "Paris", "Berlin", "Oslo"];
+  }
+  if (tz.startsWith("America/")) {
+    return ["New York", "Chicago", "Seattle", "Toronto"];
+  }
+  if (tz.startsWith("Australia/") || tz.startsWith("Pacific/")) {
+    return ["Sydney", "Melbourne", "Auckland", "Brisbane"];
+  }
+
+  return ["London", "Mumbai", "New York", "Tokyo"];
+}
+
+export const REGIONAL_CITIES = getRegionCities();
+export const DEFAULT_CITY = REGIONAL_CITIES[0];
 export const HOT_ABOVE = 30;
 export const COLD_BELOW = 10;
 export const FREEZING_AT_OR_BELOW = 0;
