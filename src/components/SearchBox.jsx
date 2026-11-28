@@ -12,41 +12,22 @@ import SearchIcon from "@mui/icons-material/Search";
 import { getWeatherInfo } from "../api/weatherApi";
 import { DEFAULT_CITY, getErrorAlert, MIN_CITY_LENGTH, REGIONAL_CITIES } from "../weather";
 
-export default function SearchBox({
-  updateInfo,
-  onError,
-  onLoadingChange,
-  activeCity = "",
-  disabled = false,
-}) {
+export default function SearchBox({ updateInfo, onError, onLoadingChange, activeCity = "", disabled = false }) {
   const [city, setCity] = useState("");
-  const [triedEmptySubmit, setTriedEmptySubmit] = useState(false);
+  const [triedEmpty, setTriedEmpty] = useState(false);
   const inputRef = useRef(null);
 
-  const trimmedCity = city.trim();
+  const trimmed = city.trim();
   let helperText = "";
-
-  if (trimmedCity.length > 0 && trimmedCity.length < MIN_CITY_LENGTH) {
+  if (trimmed.length > 0 && trimmed.length < MIN_CITY_LENGTH) {
     helperText = "Enter at least 2 characters.";
-  } else if (triedEmptySubmit && trimmedCity.length === 0) {
+  } else if (triedEmpty && trimmed.length === 0) {
     helperText = "Please enter a city name.";
-  }
-
-  function onCityChange(event) {
-    setCity(event.target.value);
-    if (triedEmptySubmit) setTriedEmptySubmit(false);
-  }
-
-  function clearCity() {
-    setCity("");
-    setTriedEmptySubmit(false);
-    inputRef.current?.focus();
   }
 
   async function fetchCity(name) {
     onLoadingChange(true);
     onError(null);
-
     try {
       const weather = await getWeatherInfo(name);
       updateInfo(weather);
@@ -60,38 +41,30 @@ export default function SearchBox({
   function handleSubmit(event) {
     event.preventDefault();
     if (disabled) return;
-
-    if (trimmedCity.length === 0) {
-      setTriedEmptySubmit(true);
+    if (!trimmed) {
+      setTriedEmpty(true);
       return;
     }
-    if (trimmedCity.length < MIN_CITY_LENGTH) return;
-
-    fetchCity(trimmedCity);
+    if (trimmed.length < MIN_CITY_LENGTH) return;
+    fetchCity(trimmed);
   }
 
-  function pickQuickCity(name) {
+  function handleClear() {
+    setCity("");
+    setTriedEmpty(false);
+    inputRef.current?.focus();
+  }
+
+  function pickCity(name) {
     if (disabled) return;
     setCity(name);
-    setTriedEmptySubmit(false);
+    setTriedEmpty(false);
     fetchCity(name);
   }
 
-  const clearButton = city ? (
-    <InputAdornment position="end">
-      <IconButton size="small" onClick={clearCity} aria-label="Clear city input">
-        <CloseIcon fontSize="small" />
-      </IconButton>
-    </InputAdornment>
-  ) : null;
-
   return (
     <Box component="form" onSubmit={handleSubmit} noValidate>
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        spacing={1.5}
-        sx={{ alignItems: { xs: "stretch", sm: "flex-start" } }}
-      >
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ alignItems: { xs: "stretch", sm: "flex-start" } }}>
         <TextField
           id="city-search-input"
           inputRef={inputRef}
@@ -101,7 +74,10 @@ export default function SearchBox({
           fullWidth
           autoComplete="off"
           value={city}
-          onChange={onCityChange}
+          onChange={(e) => {
+            setCity(e.target.value);
+            if (triedEmpty) setTriedEmpty(false);
+          }}
           error={Boolean(helperText)}
           helperText={helperText || undefined}
           slotProps={{
@@ -111,7 +87,13 @@ export default function SearchBox({
                   <SearchIcon fontSize="small" sx={{ color: "text.secondary" }} aria-hidden="true" />
                 </InputAdornment>
               ),
-              endAdornment: clearButton,
+              endAdornment: city ? (
+                <InputAdornment position="end">
+                  <IconButton size="small" onClick={handleClear} aria-label="Clear city input">
+                    <CloseIcon fontSize="small" />
+                  </IconButton>
+                </InputAdornment>
+              ) : null,
             },
           }}
         />
@@ -129,34 +111,25 @@ export default function SearchBox({
         </Button>
       </Stack>
 
-      <Stack
-        direction="row"
-        spacing={{ xs: 0.25, sm: 0.5 }}
-        useFlexGap
-        sx={{ alignItems: "center", flexWrap: "wrap", mt: 0.5 }}
-      >
-        <Typography
-          variant="overline"
-          color="text.secondary"
-          sx={{ mr: 0.75, display: { xs: "none", sm: "inline" } }}
-        >
+      <Stack direction="row" spacing={{ xs: 0.25, sm: 0.5 }} useFlexGap sx={{ alignItems: "center", flexWrap: "wrap", mt: 0.5 }}>
+        <Typography variant="overline" color="text.secondary" sx={{ mr: 0.75, display: { xs: "none", sm: "inline" } }}>
           Popular
         </Typography>
         {REGIONAL_CITIES.map((name) => {
-          const isCurrent = activeCity.toLowerCase() === name.toLowerCase();
+          const active = activeCity.toLowerCase() === name.toLowerCase();
           return (
             <Button
               key={name}
               type="button"
               size="small"
               disabled={disabled}
-              onClick={() => pickQuickCity(name)}
+              onClick={() => pickCity(name)}
               sx={{
                 minWidth: 0,
                 px: { xs: 1, sm: 1.25 },
-                color: isCurrent ? "text.primary" : "text.secondary",
-                fontWeight: isCurrent ? 700 : 400,
-                textDecoration: isCurrent ? "underline" : "none",
+                color: active ? "text.primary" : "text.secondary",
+                fontWeight: active ? 700 : 400,
+                textDecoration: active ? "underline" : "none",
                 textUnderlineOffset: "4px",
               }}
             >

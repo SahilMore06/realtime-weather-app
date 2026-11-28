@@ -14,35 +14,33 @@ import WaterDropIcon from "@mui/icons-material/WaterDrop";
 import WbSunnyIcon from "@mui/icons-material/WbSunny";
 import {
   formatDescription,
-  formatHumidity,
   formatTemp,
-  formatWind,
   getConditionStyle,
   getConditionTheme,
   getTempColor,
   getTempTier,
 } from "../weather";
 
-function renderWeatherIcon(conditionTheme, sx) {
-  if (conditionTheme === "sunny") return <WbSunnyIcon aria-hidden="true" sx={sx} />;
-  if (conditionTheme === "rain") return <WaterDropIcon aria-hidden="true" sx={sx} />;
-  if (conditionTheme === "thunderstorm") return <ThunderstormIcon aria-hidden="true" sx={sx} />;
-  if (conditionTheme === "fog") return <BlurOnIcon aria-hidden="true" sx={sx} />;
-  if (conditionTheme === "winter") return <AcUnitIcon aria-hidden="true" sx={sx} />;
+function renderWeatherIcon(themeKey, sx) {
+  if (themeKey === "sunny") return <WbSunnyIcon aria-hidden="true" sx={sx} />;
+  if (themeKey === "rain") return <WaterDropIcon aria-hidden="true" sx={sx} />;
+  if (themeKey === "thunderstorm") return <ThunderstormIcon aria-hidden="true" sx={sx} />;
+  if (themeKey === "fog") return <BlurOnIcon aria-hidden="true" sx={sx} />;
+  if (themeKey === "winter") return <AcUnitIcon aria-hidden="true" sx={sx} />;
   return <CloudIcon aria-hidden="true" sx={sx} />;
 }
 
 export default function InfoBox({ info, unit, onUnitToggle, unitDisabled = false }) {
   const tier = getTempTier(info.temp);
-  const conditionTheme = getConditionTheme(info.condition, tier);
-  const style = getConditionStyle(conditionTheme);
+  const themeKey = getConditionTheme(info.condition, tier);
+  const style = getConditionStyle(themeKey);
   const location = info.country ? `${info.city}, ${info.country}` : info.city;
 
   const details = [
     { label: "Min", value: formatTemp(info.tempMin, unit) },
     { label: "Max", value: formatTemp(info.tempMax, unit) },
-    { label: "Humidity", value: formatHumidity(info.humidity) },
-    { label: "Wind", value: formatWind(info.windSpeed) },
+    { label: "Humidity", value: info.humidity == null ? "—" : `${Math.round(info.humidity)}%` },
+    { label: "Wind", value: info.windSpeed == null ? "—" : `${info.windSpeed.toFixed(1)} m/s` },
   ];
 
   return (
@@ -67,24 +65,9 @@ export default function InfoBox({ info, unit, onUnitToggle, unitDisabled = false
       />
 
       <CardContent sx={{ p: { xs: 3, sm: 4 }, "&:last-child": { pb: { xs: 3, sm: 4 } } }}>
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", sm: "1.35fr 1px 1fr" },
-            gap: { xs: 3, sm: 4 },
-          }}
-        >
-          <Box
-            sx={{
-              position: "relative",
-              overflow: "hidden",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "space-between",
-              minHeight: { sm: 212 },
-            }}
-          >
-            {renderWeatherIcon(conditionTheme, {
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1.35fr 1px 1fr" }, gap: { xs: 3, sm: 4 } }}>
+          <Box sx={{ position: "relative", overflow: "hidden", display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: { sm: 212 } }}>
+            {renderWeatherIcon(themeKey, {
               position: "absolute",
               right: { xs: -8, sm: -4 },
               top: { xs: 44, sm: "auto" },
@@ -95,11 +78,7 @@ export default function InfoBox({ info, unit, onUnitToggle, unitDisabled = false
               pointerEvents: "none",
             })}
 
-            <Stack
-              direction="row"
-              spacing={1.5}
-              sx={{ position: "relative", zIndex: 1, alignItems: "flex-start", justifyContent: "space-between" }}
-            >
+            <Stack direction="row" spacing={1.5} sx={{ position: "relative", zIndex: 1, alignItems: "flex-start", justifyContent: "space-between" }}>
               <Box>
                 <Typography variant="h2" component="h2" sx={{ overflowWrap: "anywhere" }}>
                   {location || "—"}
@@ -113,10 +92,7 @@ export default function InfoBox({ info, unit, onUnitToggle, unitDisabled = false
               </Box>
 
               <Stack direction="row" sx={{ alignItems: "center", minHeight: 44, mt: -1, flexShrink: 0 }}>
-                <Typography
-                  variant="body2"
-                  sx={{ fontWeight: unit === "C" ? 700 : 400, color: unit === "C" ? "text.primary" : "text.secondary" }}
-                >
+                <Typography variant="body2" sx={{ fontWeight: unit === "C" ? 700 : 400, color: unit === "C" ? "text.primary" : "text.secondary" }}>
                   °C
                 </Typography>
                 <Switch
@@ -126,10 +102,7 @@ export default function InfoBox({ info, unit, onUnitToggle, unitDisabled = false
                   disabled={unitDisabled}
                   slotProps={{ input: { "aria-label": "Show temperatures in Fahrenheit" } }}
                 />
-                <Typography
-                  variant="body2"
-                  sx={{ fontWeight: unit === "F" ? 700 : 400, color: unit === "F" ? "text.primary" : "text.secondary" }}
-                >
+                <Typography variant="body2" sx={{ fontWeight: unit === "F" ? 700 : 400, color: unit === "F" ? "text.primary" : "text.secondary" }}>
                   °F
                 </Typography>
               </Stack>
@@ -152,20 +125,12 @@ export default function InfoBox({ info, unit, onUnitToggle, unitDisabled = false
               {formatTemp(info.temp, unit)}
             </Typography>
 
-            <Stack
-              direction="row"
-              spacing={1.25}
-              useFlexGap
-              sx={{ position: "relative", zIndex: 1, alignItems: "center", flexWrap: "wrap" }}
-            >
-              {renderWeatherIcon(conditionTheme, { fontSize: 28, color: style.iconColor, flexShrink: 0 })}
+            <Stack direction="row" spacing={1.25} useFlexGap sx={{ position: "relative", zIndex: 1, alignItems: "center", flexWrap: "wrap" }}>
+              {renderWeatherIcon(themeKey, { fontSize: 28, color: style.iconColor, flexShrink: 0 })}
               <Typography variant="body1" sx={{ fontWeight: 500 }}>
                 {formatDescription(info.description)}
                 {info.feelsLike != null && (
-                  <Box
-                    component="span"
-                    sx={{ color: "text.secondary", fontWeight: 400, fontVariantNumeric: "tabular-nums" }}
-                  >
+                  <Box component="span" sx={{ color: "text.secondary", fontWeight: 400, fontVariantNumeric: "tabular-nums" }}>
                     {` · Feels like ${formatTemp(info.feelsLike, unit)}`}
                   </Box>
                 )}
@@ -173,15 +138,11 @@ export default function InfoBox({ info, unit, onUnitToggle, unitDisabled = false
             </Stack>
           </Box>
 
-          <Divider
-            orientation="vertical"
-            flexItem
-            sx={{ display: { xs: "none", sm: "block" }, borderColor: style.border }}
-          />
+          <Divider orientation="vertical" flexItem sx={{ display: { xs: "none", sm: "block" }, borderColor: style.border }} />
           <Divider sx={{ display: { xs: "block", sm: "none" }, borderColor: style.border }} />
 
           <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center" }}>
-            {details.map((row, index) => (
+            {details.map((row, i) => (
               <Box
                 key={row.label}
                 sx={{
@@ -190,7 +151,7 @@ export default function InfoBox({ info, unit, onUnitToggle, unitDisabled = false
                   justifyContent: "space-between",
                   gap: 2,
                   py: 1.5,
-                  borderBottom: index < details.length - 1 ? 1 : 0,
+                  borderBottom: i < details.length - 1 ? 1 : 0,
                   borderColor: style.border,
                 }}
               >

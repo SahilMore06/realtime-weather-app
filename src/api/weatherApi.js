@@ -1,13 +1,13 @@
-const WEATHER_API_URL = "https://api.openweathermap.org/data/2.5/weather";
+const API_URL = "https://api.openweathermap.org/data/2.5/weather";
 
-function makeError(kind, status) {
+function weatherError(kind, status) {
   const err = new Error(`Weather API error: ${kind}`);
   err.kind = kind;
   if (status) err.status = status;
   return err;
 }
 
-function getErrorKind(status) {
+function statusToKind(status) {
   if (status === 404) return "not-found";
   if (status === 401) return "invalid-key";
   if (status === 429) return "rate-limit";
@@ -15,7 +15,7 @@ function getErrorKind(status) {
   return "unknown";
 }
 
-// Keep temps in Celsius so hot/cold checks stay consistent when toggling °F.
+// Store Celsius so hot/cold checks stay consistent when toggling °F.
 export function sanitizeWeatherData(json) {
   const current = json?.weather?.[0];
   return {
@@ -33,36 +33,26 @@ export function sanitizeWeatherData(json) {
 }
 
 export async function getWeatherInfo(city) {
-  const apiKey = (import.meta.env.VITE_OPENWEATHER_API_KEY || "").trim();
-  const query = encodeURIComponent(city.trim());
-  const url = `${WEATHER_API_URL}?q=${query}&units=metric&appid=${encodeURIComponent(apiKey)}`;
+  const key = (import.meta.env.VITE_OPENWEATHER_API_KEY || "").trim();
+  const url = `${API_URL}?q=${encodeURIComponent(city.trim())}&units=metric&appid=${encodeURIComponent(key)}`;
 
   let response;
   try {
     response = await fetch(url);
   } catch (err) {
-    // Don't log the URL because it includes the API key.
+    // Don't log url because it includes the API key.
     console.error("Weather API network error: unable to reach the weather service.", err);
-    throw makeError("network");
+    throw weatherError("network");
   }
 
   if (!response.ok) {
-    const kind = getErrorKind(response.status);
+    const kind = statusToKind(response.status);
     console.warn(`Weather API request failed (${kind}, status ${response.status}).`);
-    throw makeError(kind, response.status);
+    throw weatherError(kind, response.status);
   }
 
-  let rawData;
-  try {
-    rawData = await response.json();
-  } catch {
-    throw makeError("unknown", response.status);
-  }
-
-  const weatherInfo = sanitizeWeatherData(rawData);
-  if (weatherInfo.temp == null) {
-    throw makeError("unknown", response.status);
-  }
-
-  return weatherInfo;
+  const data = await response.json();
+  const weather = sanitizeWeatherData(data);
+  if (weather.temp == null) throw weatherError("unknown", response.status);
+  return weather;
 }

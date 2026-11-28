@@ -22,7 +22,7 @@ const theme = createTheme({
   typography: {
     fontFamily: '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif',
     h1: { fontSize: "1.5rem", fontWeight: 700, lineHeight: 1.2, letterSpacing: "-0.02em" },
-    h2: { fontSize: "1.375rem", fontWeight: 600, lineHeight: 1.25, letterSpacing: "-0.01em" },
+    h2: { fontSize: "1.375rem", fontWeight: 600, lineHeight: 1.25 },
     body1: { fontSize: "1rem", lineHeight: 1.5 },
     body2: { fontSize: "0.875rem", lineHeight: 1.45 },
     overline: { fontSize: "0.72rem", fontWeight: 600, letterSpacing: "0.09em", lineHeight: 1.4 },
