@@ -4,52 +4,14 @@ import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Container from "@mui/material/Container";
-import Divider from "@mui/material/Divider";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
-import CloudQueueIcon from "@mui/icons-material/CloudQueue";
 import { getWeatherInfo } from "../api/weatherApi";
-import {
-  DEFAULT_CITY,
-  formatTime,
-  getConditionStyle,
-  getConditionTheme,
-  getErrorAlert,
-  getTempTier,
-} from "../weather";
+import { DEFAULT_CITY, ERRORS, getWeatherTheme } from "../weather";
 import InfoBox from "./InfoBox";
 import SearchBox from "./SearchBox";
-
-function LoadingCard({ border }) {
-  return (
-    <Card role="status" aria-label="Loading weather…" sx={{ borderColor: border }}>
-      <Skeleton variant="rectangular" height={12} />
-      <CardContent sx={{ p: { xs: 3, sm: 4 }, "&:last-child": { pb: { xs: 3, sm: 4 } } }}>
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1.35fr 1px 1fr" }, gap: { xs: 3, sm: 4 } }}>
-          <Stack sx={{ justifyContent: "space-between", minHeight: { sm: 212 } }}>
-            <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
-              <Skeleton width="52%" height={34} />
-              <Skeleton width={68} height={24} />
-            </Stack>
-            <Skeleton width="46%" height={84} sx={{ my: 2 }} />
-            <Typography variant="body2" color="text.secondary">
-              Loading weather…
-            </Typography>
-          </Stack>
-          <Divider orientation="vertical" flexItem sx={{ display: { xs: "none", sm: "block" }, borderColor: border }} />
-          <Divider sx={{ display: { xs: "block", sm: "none" }, borderColor: border }} />
-          <Stack spacing={2.25} sx={{ justifyContent: "center" }}>
-            {[1, 2, 3, 4].map((row) => (
-              <Skeleton key={row} height={24} />
-            ))}
-          </Stack>
-        </Box>
-      </CardContent>
-    </Card>
-  );
-}
 
 export default function WeatherApp() {
   const [weatherInfo, setWeatherInfo] = useState(null);
@@ -74,7 +36,7 @@ export default function WeatherApp() {
         const info = await getWeatherInfo(DEFAULT_CITY);
         if (!ignore) updateInfo(info);
       } catch (err) {
-        if (!ignore) setError(getErrorAlert(err.kind));
+        if (!ignore) setError(ERRORS[err.kind] || ERRORS.unknown);
       } finally {
         if (!ignore) setLoading(false);
       }
@@ -86,43 +48,38 @@ export default function WeatherApp() {
     };
   }, []);
 
-  const tier = weatherInfo ? getTempTier(weatherInfo.temp) : null;
-  const themeKey = weatherInfo ? getConditionTheme(weatherInfo.condition, tier) : "default";
-  const style = getConditionStyle(themeKey);
+  const style = weatherInfo ? getWeatherTheme(weatherInfo.condition, weatherInfo.temp) : getWeatherTheme();
 
   return (
     <Box
       sx={{
         minHeight: "100vh",
-        backgroundColor: style.bgBase,
-        backgroundImage: style.bgWash,
-        transition: "background-color 500ms ease",
-        "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+        backgroundColor: style.bg,
+        backgroundImage: style.bgImage || "none",
+        transition: "background-color 400ms ease",
         py: { xs: 3, sm: 5, md: 7 },
       }}
     >
-      <Container maxWidth="md" component="main" sx={{ px: { xs: 2, sm: 3 } }}>
+      <Container maxWidth="md" component="main">
         <Stack spacing={2.5}>
           <Stack
             component="header"
             direction={{ xs: "column", sm: "row" }}
             spacing={1}
-            sx={{ alignItems: { xs: "flex-start", sm: "baseline" }, justifyContent: "space-between", pb: 2, borderBottom: 1, borderColor: style.border }}
+            sx={{ alignItems: { sm: "baseline" }, justifyContent: "space-between", pb: 2, borderBottom: 1, borderColor: style.border }}
           >
             <Box>
-              <Typography variant="h1" component="h1">
-                Realtime Weather
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+              <Typography variant="h1">Realtime Weather</Typography>
+              <Typography variant="body2" color="text.secondary">
                 Current local conditions
               </Typography>
             </Box>
 
             {lastUpdated && (
-              <Stack direction="row" spacing={0.75} sx={{ alignItems: "center", color: "text.secondary" }}>
-                <AccessTimeIcon sx={{ fontSize: 15 }} aria-hidden="true" />
-                <Typography variant="body2" sx={{ fontVariantNumeric: "tabular-nums" }}>
-                  Last updated: {formatTime(lastUpdated)}
+              <Stack direction="row" spacing={0.5} sx={{ alignItems: "center", color: "text.secondary" }}>
+                <AccessTimeIcon sx={{ fontSize: 15 }} />
+                <Typography variant="body2">
+                  Last updated: {lastUpdated.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
                 </Typography>
               </Stack>
             )}
@@ -142,33 +99,24 @@ export default function WeatherApp() {
             </Alert>
           )}
 
-          <Box aria-live="polite" aria-busy={loading}>
-            {loading && <LoadingCard border={style.border} />}
+          {loading && (
+            <Card sx={{ borderColor: style.border }}>
+              <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
+                <Skeleton width="40%" height={32} />
+                <Skeleton width="30%" height={80} sx={{ my: 1.5 }} />
+                <Skeleton width="60%" height={24} />
+              </CardContent>
+            </Card>
+          )}
 
-            {!loading && weatherInfo && (
-              <InfoBox
-                key={`${weatherInfo.city}-${weatherInfo.country}`}
-                info={weatherInfo}
-                unit={unit}
-                onUnitToggle={(e) => setUnit(e.target.checked ? "F" : "C")}
-                unitDisabled={loading}
-              />
-            )}
-
-            {!loading && !weatherInfo && (
-              <Card sx={{ borderColor: style.border }}>
-                <CardContent sx={{ p: { xs: 3, sm: 5 }, textAlign: "center" }}>
-                  <CloudQueueIcon aria-hidden="true" sx={{ fontSize: 40, color: "text.secondary", mb: 1 }} />
-                  <Typography variant="h2" component="h2" sx={{ mb: 0.75 }}>
-                    No weather loaded yet
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 420, mx: "auto" }}>
-                    Enter a city name above to see current temperature, sky conditions, humidity, and wind.
-                  </Typography>
-                </CardContent>
-              </Card>
-            )}
-          </Box>
+          {!loading && weatherInfo && (
+            <InfoBox
+              info={weatherInfo}
+              unit={unit}
+              onUnitToggle={(e) => setUnit(e.target.checked ? "F" : "C")}
+              unitDisabled={loading}
+            />
+          )}
         </Stack>
       </Container>
     </Box>

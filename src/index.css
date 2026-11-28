@@ -1,4 +1,3 @@
-/* Minimal global reset only. Component styling lives in MUI theme and sx props. */
 *,
 *::before,
 *::after {
@@ -7,4 +6,13 @@
 
 body {
   margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
