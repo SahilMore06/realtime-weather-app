@@ -8,11 +8,13 @@ import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
+
 import { getWeatherInfo } from "../api/weatherApi";
 import { DEFAULT_CITY, ERRORS, getWeatherTheme } from "../weather";
 import InfoBox from "./InfoBox";
 import SearchBox from "./SearchBox";
 
+// Root container: holds shared weather state so SearchBox and InfoBox stay in sync.
 export default function WeatherApp() {
   const [weatherInfo, setWeatherInfo] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -26,12 +28,14 @@ export default function WeatherApp() {
     setError(null);
   }
 
+  // Load the default city once on mount; ignore stops stale updates if unmounted early.
   useEffect(() => {
     let ignore = false;
 
     async function loadDefault() {
       setLoading(true);
       setError(null);
+
       try {
         const info = await getWeatherInfo(DEFAULT_CITY);
         if (!ignore) updateInfo(info);
@@ -43,12 +47,15 @@ export default function WeatherApp() {
     }
 
     loadDefault();
+
     return () => {
       ignore = true;
     };
   }, []);
 
-  const style = weatherInfo ? getWeatherTheme(weatherInfo.condition, weatherInfo.temp) : getWeatherTheme();
+  const style = weatherInfo
+    ? getWeatherTheme(weatherInfo.condition, weatherInfo.temp)
+    : getWeatherTheme();
 
   return (
     <Box
@@ -66,7 +73,13 @@ export default function WeatherApp() {
             component="header"
             direction={{ xs: "column", sm: "row" }}
             spacing={1}
-            sx={{ alignItems: { sm: "baseline" }, justifyContent: "space-between", pb: 2, borderBottom: 1, borderColor: style.border }}
+            sx={{
+              alignItems: { sm: "baseline" },
+              justifyContent: "space-between",
+              pb: 2,
+              borderBottom: 1,
+              borderColor: style.border,
+            }}
           >
             <Box>
               <Typography variant="h1">Realtime Weather</Typography>
@@ -76,10 +89,18 @@ export default function WeatherApp() {
             </Box>
 
             {lastUpdated && (
-              <Stack direction="row" spacing={0.5} sx={{ alignItems: "center", color: "text.secondary" }}>
+              <Stack
+                direction="row"
+                spacing={0.5}
+                sx={{ alignItems: "center", color: "text.secondary" }}
+              >
                 <AccessTimeIcon sx={{ fontSize: 15 }} />
                 <Typography variant="body2">
-                  Last updated: {lastUpdated.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+                  Last updated:{" "}
+                  {lastUpdated.toLocaleString(undefined, {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
                 </Typography>
               </Stack>
             )}

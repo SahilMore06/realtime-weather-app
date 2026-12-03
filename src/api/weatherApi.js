@@ -13,25 +13,30 @@ function getErrorKind(status) {
   return status >= 500 ? "server" : "unknown";
 }
 
+// Fetch live weather in metric units and return a clean object for the UI.
 export async function getWeatherInfo(city) {
   const key = (import.meta.env.VITE_OPENWEATHER_API_KEY || "").trim();
+
   if (!key) {
     console.warn("Missing VITE_OPENWEATHER_API_KEY in .env.local.");
     throw makeError("invalid-key");
   }
 
-  const url = `${API_URL}?q=${encodeURIComponent(city.trim())}&units=metric&appid=${encodeURIComponent(key)}`;
+  const query = encodeURIComponent(city.trim());
+  const url = `${API_URL}?q=${query}&units=metric&appid=${encodeURIComponent(key)}`;
 
   let res;
   try {
     res = await fetch(url);
   } catch (err) {
-    // Don't log url because it includes the API key.
+    // Log the failure without printing url so the API key stays out of console logs.
     console.error("Weather API network error:", err);
     throw makeError("network");
   }
 
-  if (!res.ok) throw makeError(getErrorKind(res.status));
+  if (!res.ok) {
+    throw makeError(getErrorKind(res.status));
+  }
 
   let data;
   try {
@@ -41,7 +46,9 @@ export async function getWeatherInfo(city) {
   }
 
   const current = data?.weather?.[0];
-  if (data?.main?.temp == null) throw makeError("unknown");
+  if (data?.main?.temp == null) {
+    throw makeError("unknown");
+  }
 
   return {
     city: data.name ?? "",
