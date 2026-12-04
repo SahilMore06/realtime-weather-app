@@ -12,20 +12,13 @@ import SearchIcon from "@mui/icons-material/Search";
 import { getWeatherInfo } from "../api/weatherApi";
 import { DEFAULT_CITY, ERRORS, REGIONAL_CITIES } from "../weather";
 
-export default function SearchBox({
-  updateInfo,
-  onError,
-  onLoadingChange,
-  activeCity = "",
-  disabled = false,
-}) {
+export default function SearchBox({ updateInfo, onError, onLoadingChange, activeCity = "", disabled = false }) {
   const [city, setCity] = useState("");
   const [triedEmpty, setTriedEmpty] = useState(false);
 
-  // Live validation: warn on whitespace-only input or fewer than 2 characters.
+  // Live validation for whitespace-only or < 2 characters.
   const trimmed = city.trim();
   let helperText = "";
-
   if (trimmed.length > 0 && trimmed.length < 2) {
     helperText = "Enter at least 2 characters.";
   } else if ((triedEmpty || city.length > 0) && trimmed.length === 0) {
@@ -35,7 +28,6 @@ export default function SearchBox({
   async function runSearch(name) {
     onLoadingChange(true);
     onError(null);
-
     try {
       const weather = await getWeatherInfo(name);
       updateInfo(weather);
@@ -49,19 +41,13 @@ export default function SearchBox({
   function handleSubmit(event) {
     event.preventDefault();
     if (disabled) return;
-
-    if (!trimmed) {
-      setTriedEmpty(true);
-      return;
-    }
+    if (!trimmed) return setTriedEmpty(true);
     if (trimmed.length < 2) return;
-
     runSearch(trimmed);
   }
 
   function pickCity(name) {
     if (disabled) return;
-
     setCity(name);
     setTriedEmpty(false);
     runSearch(name);
@@ -69,11 +55,7 @@ export default function SearchBox({
 
   return (
     <Box component="form" onSubmit={handleSubmit} noValidate>
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        spacing={1.5}
-        sx={{ alignItems: { xs: "stretch", sm: "flex-start" } }}
-      >
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ alignItems: { xs: "stretch", sm: "flex-start" } }}>
         <TextField
           id="city-search-input"
           label="City"
@@ -111,34 +93,17 @@ export default function SearchBox({
             },
           }}
         />
-
-        <Button
-          type="submit"
-          variant="contained"
-          size="large"
-          disabled={disabled}
-          sx={{ height: { sm: 56 }, minWidth: { sm: 128 } }}
-        >
+        <Button type="submit" variant="contained" size="large" disabled={disabled} sx={{ height: { sm: 56 }, minWidth: { sm: 128 } }}>
           {disabled ? "Searching..." : "Search"}
         </Button>
       </Stack>
 
-      <Stack
-        direction="row"
-        spacing={{ xs: 0.25, sm: 0.5 }}
-        sx={{ alignItems: "center", flexWrap: "wrap", mt: 0.5 }}
-      >
-        <Typography
-          variant="overline"
-          color="text.secondary"
-          sx={{ mr: 0.75, display: { xs: "none", sm: "inline" } }}
-        >
+      <Stack direction="row" spacing={{ xs: 0.25, sm: 0.5 }} sx={{ alignItems: "center", flexWrap: "wrap", mt: 0.5 }}>
+        <Typography variant="overline" color="text.secondary" sx={{ mr: 0.75, display: { xs: "none", sm: "inline" } }}>
           Popular
         </Typography>
-
         {REGIONAL_CITIES.map((name) => {
           const active = activeCity.toLowerCase() === name.toLowerCase();
-
           return (
             <Button
               key={name}

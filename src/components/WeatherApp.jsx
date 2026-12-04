@@ -10,11 +10,11 @@ import Typography from "@mui/material/Typography";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 
 import { getWeatherInfo } from "../api/weatherApi";
-import { DEFAULT_CITY, ERRORS, getWeatherTheme } from "../weather";
+import { DEFAULT_CITY, ERRORS } from "../weather";
 import InfoBox from "./InfoBox";
 import SearchBox from "./SearchBox";
 
-// Root container: holds shared weather state so SearchBox and InfoBox stay in sync.
+// Shared state lives here so SearchBox and InfoBox stay in sync.
 export default function WeatherApp() {
   const [weatherInfo, setWeatherInfo] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -28,14 +28,13 @@ export default function WeatherApp() {
     setError(null);
   }
 
-  // Load the default city once on mount; ignore stops stale updates if unmounted early.
+  // Load default regional city once on mount.
   useEffect(() => {
     let ignore = false;
 
     async function loadDefault() {
       setLoading(true);
       setError(null);
-
       try {
         const info = await getWeatherInfo(DEFAULT_CITY);
         if (!ignore) updateInfo(info);
@@ -47,39 +46,20 @@ export default function WeatherApp() {
     }
 
     loadDefault();
-
     return () => {
       ignore = true;
     };
   }, []);
 
-  const style = weatherInfo
-    ? getWeatherTheme(weatherInfo.condition, weatherInfo.temp)
-    : getWeatherTheme();
-
   return (
-    <Box
-      sx={{
-        minHeight: "100vh",
-        backgroundColor: style.bg,
-        backgroundImage: style.bgImage || "none",
-        transition: "background-color 400ms ease",
-        py: { xs: 3, sm: 5, md: 7 },
-      }}
-    >
+    <Box sx={{ minHeight: "100vh", backgroundColor: "background.default", py: { xs: 3, sm: 5, md: 7 } }}>
       <Container maxWidth="md" component="main">
         <Stack spacing={2.5}>
           <Stack
             component="header"
             direction={{ xs: "column", sm: "row" }}
             spacing={1}
-            sx={{
-              alignItems: { sm: "baseline" },
-              justifyContent: "space-between",
-              pb: 2,
-              borderBottom: 1,
-              borderColor: style.border,
-            }}
+            sx={{ alignItems: { sm: "baseline" }, justifyContent: "space-between", pb: 2, borderBottom: 1, borderColor: "divider" }}
           >
             <Box>
               <Typography variant="h1">Realtime Weather</Typography>
@@ -89,18 +69,10 @@ export default function WeatherApp() {
             </Box>
 
             {lastUpdated && (
-              <Stack
-                direction="row"
-                spacing={0.5}
-                sx={{ alignItems: "center", color: "text.secondary" }}
-              >
+              <Stack direction="row" spacing={0.5} sx={{ alignItems: "center", color: "text.secondary" }}>
                 <AccessTimeIcon sx={{ fontSize: 15 }} />
                 <Typography variant="body2">
-                  Last updated:{" "}
-                  {lastUpdated.toLocaleString(undefined, {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  })}
+                  Last updated: {lastUpdated.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
                 </Typography>
               </Stack>
             )}
@@ -121,7 +93,7 @@ export default function WeatherApp() {
           )}
 
           {loading && (
-            <Card sx={{ borderColor: style.border }}>
+            <Card>
               <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
                 <Skeleton width="40%" height={32} />
                 <Skeleton width="30%" height={80} sx={{ my: 1.5 }} />
