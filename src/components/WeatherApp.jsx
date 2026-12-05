@@ -20,7 +20,24 @@ export default function WeatherApp() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
-  const [unit, setUnit] = useState("C");
+  // Keep the user's °C / °F choice across page reloads.
+  const [unit, setUnit] = useState(() => {
+    try {
+      return localStorage.getItem("tempUnit") === "F" ? "F" : "C";
+    } catch {
+      return "C";
+    }
+  });
+
+  function handleUnitToggle(e) {
+    const next = e.target.checked ? "F" : "C";
+    setUnit(next);
+    try {
+      localStorage.setItem("tempUnit", next);
+    } catch {
+      // Ignore storage errors in restricted browsers.
+    }
+  }
 
   function updateInfo(info) {
     setWeatherInfo(info);
@@ -103,12 +120,7 @@ export default function WeatherApp() {
           )}
 
           {!loading && weatherInfo && (
-            <InfoBox
-              info={weatherInfo}
-              unit={unit}
-              onUnitToggle={(e) => setUnit(e.target.checked ? "F" : "C")}
-              unitDisabled={loading}
-            />
+            <InfoBox info={weatherInfo} unit={unit} onUnitToggle={handleUnitToggle} unitDisabled={loading} />
           )}
         </Stack>
       </Container>
