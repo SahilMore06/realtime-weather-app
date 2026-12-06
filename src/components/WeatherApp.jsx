@@ -45,6 +45,13 @@ export default function WeatherApp() {
     setWeatherInfo(info);
     setLastUpdated(new Date());
     setError(null);
+    if (info?.city) {
+      try {
+        localStorage.setItem("lastCity", info.city);
+      } catch {
+        // Ignore storage errors in restricted browsers.
+      }
+    }
   }
 
   // Re-fetch the current city when the user clicks Refresh.
@@ -62,15 +69,22 @@ export default function WeatherApp() {
     }
   }
 
-  // Load default regional city once on mount.
+  // Load last searched city (or regional default) once on mount.
   useEffect(() => {
     let ignore = false;
 
-    async function loadDefault() {
+    async function loadInitialCity() {
+      let initialCity = DEFAULT_CITY;
+      try {
+        initialCity = localStorage.getItem("lastCity")?.trim() || DEFAULT_CITY;
+      } catch {
+        // Ignore storage errors in restricted browsers.
+      }
+
       setLoading(true);
       setError(null);
       try {
-        const info = await getWeatherInfo(DEFAULT_CITY);
+        const info = await getWeatherInfo(initialCity);
         if (!ignore) updateInfo(info);
       } catch (err) {
         if (!ignore) setError(ERRORS[err.kind] || ERRORS.unknown);
@@ -79,7 +93,7 @@ export default function WeatherApp() {
       }
     }
 
-    loadDefault();
+    loadInitialCity();
     return () => {
       ignore = true;
     };
