@@ -4,10 +4,12 @@ import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Container from "@mui/material/Container";
+import IconButton from "@mui/material/IconButton";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
+import RefreshIcon from "@mui/icons-material/Refresh";
 
 import { getWeatherInfo } from "../api/weatherApi";
 import { DEFAULT_CITY, ERRORS } from "../weather";
@@ -43,6 +45,21 @@ export default function WeatherApp() {
     setWeatherInfo(info);
     setLastUpdated(new Date());
     setError(null);
+  }
+
+  // Re-fetch the current city when the user clicks Refresh.
+  async function handleRefresh() {
+    if (!weatherInfo?.city || loading) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const info = await getWeatherInfo(weatherInfo.city);
+      updateInfo(info);
+    } catch (err) {
+      setError(ERRORS[err.kind] || ERRORS.unknown);
+    } finally {
+      setLoading(false);
+    }
   }
 
   // Load default regional city once on mount.
@@ -91,6 +108,9 @@ export default function WeatherApp() {
                 <Typography variant="body2">
                   Last updated: {lastUpdated.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
                 </Typography>
+                <IconButton size="small" onClick={handleRefresh} disabled={loading} aria-label="Refresh weather">
+                  <RefreshIcon sx={{ fontSize: 16 }} />
+                </IconButton>
               </Stack>
             )}
           </Stack>
