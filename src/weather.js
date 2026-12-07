@@ -32,6 +32,11 @@ export function formatTemp(celsius, unit = "C") {
   return `${Math.round(val) || 0}°${unit}`;
 }
 
+export function formatWind(speed, unit = "C") {
+  if (speed == null) return "—";
+  return unit === "F" ? `${(speed * 2.23694).toFixed(1)} mph` : `${speed.toFixed(1)} m/s`;
+}
+
 // Pick weather icon type; temps <= 0°C count as winter.
 export function getWeatherType(condition, celsius) {
   const isWinter = celsius != null && (Math.round(celsius) || 0) <= 0;

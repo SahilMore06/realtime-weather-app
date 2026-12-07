@@ -13,7 +13,7 @@ import ThunderstormIcon from "@mui/icons-material/Thunderstorm";
 import WaterDropIcon from "@mui/icons-material/WaterDrop";
 import WbSunnyIcon from "@mui/icons-material/WbSunny";
 
-import { formatTemp, getWeatherType } from "../weather";
+import { formatTemp, formatWind, getWeatherType } from "../weather";
 
 function renderIcon(key, sx) {
   if (key === "sunny") return <WbSunnyIcon sx={sx} />;
@@ -35,7 +35,7 @@ export default function InfoBox({ info, unit, onUnitToggle, unitDisabled = false
     { label: "Min", value: formatTemp(info.tempMin, unit) },
     { label: "Max", value: formatTemp(info.tempMax, unit) },
     { label: "Humidity", value: info.humidity == null ? "—" : `${Math.round(info.humidity)}%` },
-    { label: "Wind", value: info.windSpeed == null ? "—" : `${info.windSpeed.toFixed(1)} m/s` },
+    { label: "Wind", value: formatWind(info.windSpeed, unit) },
   ];
 
   return (
