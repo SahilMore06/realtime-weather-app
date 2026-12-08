@@ -2,7 +2,11 @@
 
 Live: https://sahilmore06.github.io/realtime-weather-app/
 
-Weather app built with React, Vite, Material UI, and the OpenWeatherMap API. Search any city or pick one of the regional cities to see temperature, feels-like, min/max, humidity, wind speed, and sky condition, with a °C / °F switch.
+Weather app built with React, Vite, Material UI, and the OpenWeatherMap API. Search any city or pick one of the regional cities to see temperature, feels-like, min/max, humidity, wind speed, and sky condition.
+
+- **Saved preferences**: remembers your last searched city and `°C` / `°F` unit in `localStorage`.
+- **Unit toggle**: switches temperatures (`°C` / `°F`) and wind speed (`m/s` / `mph`).
+- **Refresh**: click the refresh icon next to `Last updated` to re-fetch the current city.
 
 ## Run locally
 
