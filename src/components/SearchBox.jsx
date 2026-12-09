@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
@@ -15,6 +15,7 @@ import { DEFAULT_CITY, ERRORS, REGIONAL_CITIES } from "../weather";
 export default function SearchBox({ updateInfo, onError, onLoadingChange, activeCity = "", disabled = false }) {
   const [city, setCity] = useState("");
   const [triedEmpty, setTriedEmpty] = useState(false);
+  const inputRef = useRef(null);
 
   // Live validation for whitespace-only or < 2 characters.
   const trimmed = city.trim();
@@ -46,6 +47,12 @@ export default function SearchBox({ updateInfo, onError, onLoadingChange, active
     runSearch(trimmed);
   }
 
+  function handleClear() {
+    setCity("");
+    setTriedEmpty(false);
+    inputRef.current?.focus();
+  }
+
   function pickCity(name) {
     if (disabled) return;
     setCity(name);
@@ -58,6 +65,7 @@ export default function SearchBox({ updateInfo, onError, onLoadingChange, active
       <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ alignItems: { xs: "stretch", sm: "flex-start" } }}>
         <TextField
           id="city-search-input"
+          inputRef={inputRef}
           label="City"
           placeholder={`Search city, e.g. ${DEFAULT_CITY}`}
           fullWidth
@@ -80,11 +88,10 @@ export default function SearchBox({ updateInfo, onError, onLoadingChange, active
                 <InputAdornment position="end">
                   <IconButton
                     size="small"
+                    edge="end"
+                    disabled={disabled}
                     aria-label="Clear city input"
-                    onClick={() => {
-                      setCity("");
-                      setTriedEmpty(false);
-                    }}
+                    onClick={handleClear}
                   >
                     <CloseIcon fontSize="small" />
                   </IconButton>
