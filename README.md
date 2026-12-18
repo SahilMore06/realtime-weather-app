@@ -5,25 +5,26 @@
 
 ## 1. Overview
 
-Realtime Weather App is a frontend React and Material UI application that fetches live weather data for any city using the OpenWeatherMap REST API. Users can search by city name or click a regional city shortcut to check temperature, feels-like temperature, min/max range, humidity, wind speed, and sky conditions.
+This is a weather app built with React and Material UI that pulls live data from the OpenWeatherMap API. You can search for any city or click one of the popular regional cities to check the current temperature, feels-like temp, min/max, humidity, wind speed, and sky condition.
 
 ## 2. Tech stack
 
 - React 19
 - Vite 8
-- Material UI (`@mui/material`, `@mui/icons-material`) 9
-- Emotion (`@emotion/react`, `@emotion/styled`) 11
-- OpenWeatherMap Current Weather REST API
-- Oxlint for linting
+- Material UI 9 (`@mui/material`, `@mui/icons-material`)
+- Emotion 11 (`@emotion/react`, `@emotion/styled`)
+- OpenWeatherMap Current Weather API
+- Oxlint
 
 ## 3. Features
 
-- [x] Controlled search input (`src/components/SearchBox.jsx`) with clear button and live validation for empty/whitespace input and inputs shorter than 2 characters
-- [x] OpenWeatherMap API service (`src/services/weatherApi.js`) using `fetch()` and `async/await` with clean JSON mapping and safe network error logging
-- [x] Presentational weather card (`src/components/InfoBox.jsx`) built with MUI `Card`, `CardMedia`, `CardContent`, and `Typography`
-- [x] Lifted shared state in `src/components/WeatherApp.jsx` with automatic default city load on mount, `Last updated` timestamp, and a Refresh button
-- [x] Dynamic weather icons, winter conditions label at `<= 0°C`, `°C / °F` toggle switch (converts wind to `mph` in `°F`), loading skeleton, empty state, and MUI `Alert` error handling
-- [x] Extra: timezone-based regional quick-pick cities, plus saved `°C / °F` preference and last searched city in `localStorage`
+- [x] City search bar with a clear button and input validation (blocks blank/spaces and warns under 2 characters)
+- [x] Live weather fetch from OpenWeatherMap (`src/services/weatherApi.js`) with error messages for missing cities or network issues
+- [x] Weather card (`src/components/InfoBox.jsx`) showing temperature, feels-like, min/max, humidity, wind speed, and sky icon
+- [x] Shared state in `WeatherApp.jsx` with default city load on startup, `Last updated` time, and a Refresh button
+- [x] °C / °F switch that also switches wind speed between `m/s` and `mph`, plus winter icon and label at 0°C or below
+- [x] Loading skeleton, empty state, and MUI `Alert` for API errors
+- [x] Popular cities based on your timezone, and saves your last searched city and °C / °F choice in `localStorage`
 
 ## 4. Screenshots
 
@@ -31,39 +32,34 @@ Realtime Weather App is a frontend React and Material UI application that fetche
 
 ## 5. Getting started
 
-1. Clone the repository:
+1. Clone the repo:
    ```bash
    git clone https://github.com/SahilMore06/realtime-weather-app.git
    cd realtime-weather-app
    ```
-2. Install dependencies (Node.js 18+):
+2. Install packages (Node.js 18+):
    ```bash
    npm install
    ```
-3. Copy `.env.example` to `.env.local` and add your free OpenWeatherMap API key:
+3. Copy `.env.example` to `.env.local` and paste your OpenWeatherMap API key:
    ```bash
    cp .env.example .env.local
    ```
-4. Start the local dev server:
+4. Start the dev server:
    ```bash
    npm run dev
    ```
 
-To lint or build locally:
-
-```bash
-npm run lint
-npm run build
-```
+Other commands: `npm run lint` and `npm run build`.
 
 ## 6. Environment variables
 
 | Name | What it is |
 | --- | --- |
-| `VITE_OPENWEATHER_API_KEY` | Free-tier API key from [OpenWeatherMap](https://openweathermap.org/api) |
+| `VITE_OPENWEATHER_API_KEY` | Free API key from [OpenWeatherMap](https://openweathermap.org/api) |
 
 ## 7. Known limitations
 
-- This is a frontend-only Vite app with no backend proxy, so `VITE_OPENWEATHER_API_KEY` is bundled into the client JavaScript on the deployed site.
-- Regional default and quick-pick cities are chosen from the browser timezone rather than GPS coordinates.
-- Requests depend on OpenWeatherMap's free-tier rate limits.
+- Because there is no backend, Vite bundles `VITE_OPENWEATHER_API_KEY` into the frontend code when deployed.
+- Default cities are picked from the browser timezone instead of GPS location.
+- API calls are subject to OpenWeatherMap free-tier limits.
