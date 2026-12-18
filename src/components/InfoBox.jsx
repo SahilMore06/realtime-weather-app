@@ -13,7 +13,7 @@ import ThunderstormIcon from "@mui/icons-material/Thunderstorm";
 import WaterDropIcon from "@mui/icons-material/WaterDrop";
 import WbSunnyIcon from "@mui/icons-material/WbSunny";
 
-import { formatTemp, formatWind, getWeatherType } from "../weather";
+import { formatTemp, formatWind, getWeatherType } from "../utils/weather";
 
 function renderIcon(key, sx) {
   if (key === "sunny") return <WbSunnyIcon sx={sx} />;

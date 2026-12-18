@@ -9,8 +9,8 @@ import Typography from "@mui/material/Typography";
 import CloseIcon from "@mui/icons-material/Close";
 import SearchIcon from "@mui/icons-material/Search";
 
-import { getWeatherInfo } from "../api/weatherApi";
-import { DEFAULT_CITY, ERRORS, REGIONAL_CITIES } from "../weather";
+import { getWeatherInfo } from "../services/weatherApi";
+import { DEFAULT_CITY, ERRORS, REGIONAL_CITIES } from "../utils/weather";
 
 export default function SearchBox({ updateInfo, onError, onLoadingChange, activeCity = "", disabled = false }) {
   const [city, setCity] = useState("");

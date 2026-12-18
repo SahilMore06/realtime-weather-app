@@ -11,8 +11,8 @@ import Typography from "@mui/material/Typography";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import RefreshIcon from "@mui/icons-material/Refresh";
 
-import { getWeatherInfo } from "../api/weatherApi";
-import { DEFAULT_CITY, ERRORS } from "../weather";
+import { getWeatherInfo } from "../services/weatherApi";
+import { DEFAULT_CITY, ERRORS } from "../utils/weather";
 import InfoBox from "./InfoBox";
 import SearchBox from "./SearchBox";
 
@@ -155,6 +155,19 @@ export default function WeatherApp() {
 
           {!loading && weatherInfo && (
             <InfoBox info={weatherInfo} unit={unit} onUnitToggle={handleUnitToggle} unitDisabled={loading} />
+          )}
+
+          {!loading && !weatherInfo && (
+            <Card>
+              <CardContent sx={{ p: { xs: 3, sm: 4 }, textAlign: "center" }}>
+                <Typography variant="h2" sx={{ mb: 0.75 }}>
+                  No weather data yet
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Enter a city name above to check the current temperature, humidity, and wind.
+                </Typography>
+              </CardContent>
+            </Card>
           )}
         </Stack>
       </Container>
